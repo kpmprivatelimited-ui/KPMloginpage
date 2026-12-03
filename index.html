@@ -73,8 +73,13 @@ label{font-size:13px;color:var(--mu);display:block;margin:8px 0 3px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 // Firebase console → Project settings → Your apps → SDK setup. Replace these placeholder values before publishing.
-const KPM_FIREBASE_CONFIG={apiKey:"YOUR_FIREBASE_API_KEY",authDomain:"YOUR_PROJECT_ID.firebaseapp.com",projectId:"YOUR_PROJECT_ID",appId:"YOUR_FIREBASE_APP_ID"};
-let kpmAuth=null,kpmAuthMode='login',kpmCurrentUser=null;
+const KPM_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAvM3lXpHslGxC-tfemWZXXJEh0H09gIbU",
+  authDomain: "kpm-private-limited.firebaseapp.com",
+  projectId: "kpm-private-limited",
+  appId: "1:647804175857:web:2a8f672228a1882397f050"
+};
+ let kpmAuth=null,kpmAuthMode='login',kpmCurrentUser=null;
 const kpmAuthBox=document.getElementById('customerAuth'),kpmMsg=document.getElementById('authMessage');
 const kpmSetMode=mode=>{kpmAuthMode=mode;kpmMsg.textContent='';document.getElementById('authName').hidden=mode!=='signup';document.getElementById('authNameLabel').hidden=mode!=='signup';document.getElementById('authPassword').hidden=mode==='forgot';document.getElementById('authPasswordLabel').hidden=mode==='forgot';document.getElementById('authPassword').required=mode!=='forgot';document.getElementById('authTitle').textContent=({login:'Customer login',signup:'Create customer account',forgot:'Reset password'})[mode];document.getElementById('authIntro').textContent=({login:'Sign in to your KPM customer account.',signup:'Create an account with your email address.',forgot:'We’ll email you a secure password-reset link.'})[mode];document.getElementById('authSubmit').textContent=({login:'Login',signup:'Sign up',forgot:'Send reset link'})[mode];document.getElementById('authSignup').hidden=mode==='signup';document.getElementById('authForgot').hidden=mode!=='login';document.getElementById('authResend').hidden=true;document.getElementById('authPassword').autocomplete=mode==='signup'?'new-password':'current-password'};
 const kpmOpenAuth=mode=>{kpmAuthBox.hidden=false;kpmSetMode(mode||'login');document.getElementById('authEmail').focus()};
