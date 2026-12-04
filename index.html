@@ -120,7 +120,7 @@ function shop(){page='home';const s=S.settings,cats=['All',...new Set(S.products
  ${footerH()}
  <a id="fab" href="${waLink('Hi KPM, I have a question.')}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`;
  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;pg()});pg();bar();slides();reveal()}
-$('bo').onclick=()=>{const L=S.products.filter(p=>cart[p.id]);if(!L.length)return;
+$('bo').onclick=()=>{const L=S.products.filter(p=>cart[p.id]);if(!L.length)return;if(!CU){go('#login');return;}
  const D={name:CU?CU.name:'',phone:CU?(CU.phone||''):'',email:CU?CU.email:'',address:''};let pay='';
  const PM=[['UPI','📱','UPI','Google Pay, PhonePe, Paytm'],['Card','💳','Card','Debit or credit card'],['NetBanking','🏦','Net Banking','Pay from your bank account'],['COD','💵','Cash on delivery','Pay when you receive your order']];
  const PN={UPI:'UPI',Card:'Card',NetBanking:'Net Banking',COD:'Cash on delivery'};
@@ -145,7 +145,7 @@ $('bo').onclick=()=>{const L=S.products.filter(p=>cart[p.id]);if(!L.length)retur
   if(!pay){$('cm').textContent='Please choose a payment method.';return}
   const o={name:D.name,phone:D.phone,email:D.email,address:D.address,pay,packing:PACK,total:total().t+PACK,items:L.map(p=>({id:p.id,name:p.name,unit:p.unit,qty:cart[p.id],price:p.price}))};
   const b=$('send');b.disabled=true;b.textContent='Placing your order…';
-  try{if(!API.startsWith('http'))throw new Error('The website is not connected to your Google Sheet yet (web app link missing in index.html).');let j;try{const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});j=await r.json()}catch(z){throw new Error('Could not reach the Google script. Deploy it as a Web app with access set to Anyone, and use the latest /exec link.')}if(!j.ok)throw new Error(j.error||'The Google script returned an error.');
+  try{if(!API.startsWith('http'))throw new Error('The website is not connected to your Google Sheet yet (web app link missing in index.html).');const j=await post({action:'place_order',token:ctok,order:o});if(j.auth){setCT('');CU=null;renderNav();$('co').style.display='none';loginPage('Your session has expired. Please log in again before placing an order.');return;}if(!j.ok)throw new Error(j.error||'The Google script returned an error.');
    Object.keys(cart).forEach(k=>delete cart[k]);bar();pg();
    const amt=o.total,upi=/^[\w.\-]{2,}@[\w]{2,}$/.test(UPI_ID)&&amt>0?`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(S.settings.name)}&am=${amt}&cu=INR&tn=${encodeURIComponent(j.id)}`:'';
    const note={UPI:upi?`<a class="btn wa" style="width:100%;margin-top:10px" href="${esc(upi)}">Pay ₹${esc(amt)} with UPI</a><p class="mu">After paying, send the payment screenshot to us on WhatsApp with your order number.</p>`:'<p>We will send our UPI payment details on WhatsApp shortly.</p>',
