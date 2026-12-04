@@ -236,37 +236,55 @@ function ordView(note){
  fmt=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})},
  opt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
  const PN={UPI:'UPI',Card:'Card',NetBanking:'Net Banking',COD:'Cash on delivery'};
- app.innerHTML=`<h2 class="sec">Order monitor</h2><p class="sub">Orders placed on your website · refreshes every minute</p>${tabsH('o')}
+ app.innerHTML=`<h2 class="sec">Order monitor</h2><p class="sub">Customer and order management · refreshes every minute</p>${tabsH('o')}
  <div class="stats"><div class="card"><b>${OR.length}</b><span class="mu">Total orders</span></div><div class="card"><b>${nw}</b><span class="mu">New</span></div><div class="card"><b>${td}</b><span class="mu">Today</span></div><div class="card"><b>₹${rev}</b><span class="mu">Revenue</span></div><div class="card"><b>${pend}</b><span class="mu">Awaiting payment</span></div></div>
- <div class="chips" style="margin-top:14px">${['All',...OST].map(s=>`<button class="chip${ofl===s?' on':''}" data-f="${s}">${s}</button>`).join('')}<button class="chip" id="rf">↻ Refresh</button></div>
+ <div class="chips" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${['All',...OST].map(s=>`<button class="chip${ofl===s?' on':''}" data-f="${esc(s)}">${esc(s)}</button>`).join('')}<button class="chip" id="rf">↻ Refresh</button></div>
  <p class="mu" style="text-align:center;min-height:22px">${esc(note||'')}</p>
- <div id="ol">${list.map(o=>{const d=o.phone.replace(/[^\d]/g,''),wa=d.length===10?'91'+d:d;return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span class="mu">${esc(fmt(o.date))}</span></div>
- <div style="margin-top:4px"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${esc(o.phone)}</a>${wa?` · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin-top:8px">
-  <div><span class="mu">Phone</span><br><b>${esc(o.phone)}</b></div>
-  <div><span class="mu">Email</span><br><b>${esc(o.email)}</b></div>
-  <div style="grid-column:1/-1"><span class="mu">Delivery address</span><br><b>${esc(o.address)}</b></div>
- </div>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${thumbs(o)}</div>
- <div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:10px">
-  <b>Items ordered</b><div style="white-space:pre-line;margin-top:6px;font-size:14px">${esc(o.items)}</div>
- </div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0">
-  <div><span class="mu">Total amount</span><br><b style="font-size:19px">₹${esc(o.total)}</b></div>
-  <div><span class="mu">Payment method</span><br><b>${esc(PN[o.pay]||o.pay||'Not recorded')}</b></div>
-  <div><span class="mu">Payment status</span><br><b>${esc(o.payStatus||'Not recorded')}</b></div>
-  <div><span class="mu">Email status</span><br><b>${esc(o.mail||'Not recorded')}</b></div>
- </div>
- ${/^Failed/.test(o.mail)?`<div class="out">✉ Email not sent: ${esc(o.mail)}</div>`:''}
- <details style="margin:8px 0"><summary>View complete order data</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0">${esc(o.data?JSON.stringify(o.data,null,2):'No structured order data was saved for this order.')}</pre></details>
- <div class="acts" style="margin:0 0 8px"><button class="g" data-inv="${esc(o.id)}">⬇ Invoice (PDF)</button></div>
- <div class="row"><div><label>Order status</label><select data-os="${esc(o.id)}">${opt(OST,o.status)}</select></div><div><label>Update payment status</label><select data-ps="${esc(o.id)}">${opt(PST,o.payStatus)}</select></div></div></div>`}).join('')||'<p class="mu" style="text-align:center">No orders here yet.</p>'}</div>`;
+ <label for="orderSearch">Search orders / customers</label><input id="orderSearch" type="search" placeholder="Search order ID, name, phone, email or address…">
+ <p class="mu" style="font-size:12px">Scroll horizontally to see every column. Use Edit to change customer details; order and payment status can be changed directly in the table.</p>
+ <div style="overflow-x:auto;width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--card)">
+ <table style="width:100%;min-width:1500px;border-collapse:collapse;font-size:13px;text-align:left">
+ <thead><tr style="background:var(--bg)">${['Order ID / Date','Customer','Phone','Email','Delivery address','Items ordered','Total (₹)','Order status','Payment method','Payment status','Email status','Actions'].map(h=>`<th style="padding:11px 9px;border-bottom:1px solid var(--bd);white-space:nowrap">${h}</th>`).join('')}</tr></thead>
+ <tbody id="orderTableBody">${list.map(o=>{const search=[o.id,o.name,o.phone,o.email,o.address,o.items,o.status,o.pay,o.payStatus,o.mail].join(' ').toLowerCase();return `<tr data-order-row data-search="${esc(search)}" style="border-bottom:1px solid var(--bd);vertical-align:top">
+ <td style="padding:10px 9px;white-space:nowrap"><b>${esc(o.id)}</b><br><span class="mu">${esc(fmt(o.date))}</span></td>
+ <td style="padding:10px 9px;min-width:130px"><b>${esc(o.name)}</b></td>
+ <td style="padding:10px 9px;white-space:nowrap"><a href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${esc(o.phone)}</a></td>
+ <td style="padding:10px 9px">${esc(o.email)}</td>
+ <td style="padding:10px 9px;min-width:190px;max-width:250px;white-space:normal">${esc(o.address)}</td>
+ <td style="padding:10px 9px;min-width:230px;max-width:300px;white-space:pre-line">${esc(o.items)}<details style="margin-top:5px"><summary>Order data</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(o.data?JSON.stringify(o.data,null,2):'No structured order data saved')}</pre></details></td>
+ <td style="padding:10px 9px;white-space:nowrap"><b>₹${esc(o.total)}</b></td>
+ <td style="padding:10px 9px;min-width:125px"><select data-os="${esc(o.id)}" style="max-width:125px">${opt(OST,o.status)}</select></td>
+ <td style="padding:10px 9px;white-space:nowrap">${esc(PN[o.pay]||o.pay||'Not recorded')}</td>
+ <td style="padding:10px 9px;min-width:140px"><select data-ps="${esc(o.id)}" style="max-width:140px">${opt(PST,o.payStatus)}</select></td>
+ <td style="padding:10px 9px;min-width:120px;white-space:normal">${esc(o.mail||'Not recorded')}${/^Failed/.test(o.mail)?'<div class="out">Email failed</div>':''}</td>
+ <td style="padding:10px 9px;white-space:nowrap"><button class="g" data-edit-order="${esc(o.id)}" style="margin-bottom:5px">✎ Edit customer</button><br><button class="g" data-inv="${esc(o.id)}">⬇ Invoice</button></td>
+ </tr>`}).join('')||'<tr><td colspan="12" style="padding:22px;text-align:center" class="mu">No orders found for this filter.</td></tr>'}</tbody></table></div>`;
  bindTabs();$('rf').onclick=()=>orders('Refreshed ✓');
+ $('orderSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase();app.querySelectorAll('[data-order-row]').forEach(r=>r.style.display=r.dataset.search.includes(q)?'':'none')};
  app.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>dlInv(b,{action:'invoice',token:tok,id:b.dataset.inv}));
+ app.querySelectorAll('[data-edit-order]').forEach(b=>b.onclick=()=>editOrderCustomer(b.dataset.editOrder));
  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ofl=b.dataset.f;ordView()});
- const upd=async id=>{const o=OR.find(x=>x.id===id),st=app.querySelector(`[data-os="${CSS.escape(id)}"]`).value,ps=app.querySelector(`[data-ps="${CSS.escape(id)}"]`).value;
+ const upd=async id=>{const st=app.querySelector(`[data-os="${CSS.escape(id)}"]`).value,ps=app.querySelector(`[data-ps="${CSS.escape(id)}"]`).value;
   try{const j=await post({action:'order_update',token:tok,id,status:st,payStatus:ps});if(j.auth){setTok('');clearInterval(otm);login('Session expired. Please log in again.');return}if(!j.ok){alert(j.error||'Could not update');ordView();return}OR=j.orders;ordView('Order '+id+' updated ✓')}catch(e){alert(e.message||'Could not connect');ordView()}};
  app.querySelectorAll('[data-os],[data-ps]').forEach(s=>s.onchange=()=>upd(s.dataset.os||s.dataset.ps))}
+function editOrderCustomer(id){
+ const o=OR.find(x=>String(x.id)===String(id));if(!o)return;
+ const modal=document.createElement('div');modal.id='kpmOrderEditModal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px';
+ modal.innerHTML=`<form id="kpmOrderEditForm" style="background:var(--card,#fff);color:var(--tx,#222);width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px;border-radius:14px;box-shadow:0 12px 40px #0004"><h2 style="margin:0 0 6px">Edit customer details</h2><p class="mu">Order ${esc(o.id)} · ${esc(o.name)}</p>
+ <label for="oeName">Customer name</label><input id="oeName" required maxlength="100" value="${esc(o.name)}">
+ <label for="oePhone">Phone number</label><input id="oePhone" required maxlength="30" value="${esc(o.phone)}">
+ <label for="oeEmail">Email address</label><input id="oeEmail" type="email" required maxlength="100" value="${esc(o.email)}">
+ <label for="oeAddress">Delivery address</label><textarea id="oeAddress" required maxlength="400" rows="3" style="width:100%">${esc(o.address)}</textarea>
+ <p class="mu" style="font-size:12px">This updates the customer details stored on this order. It does not change the customer's login profile or previously sent invoice/email.</p>
+ <p id="oeMsg" class="out"></p><div class="acts"><button type="submit" id="oeSave">Save changes</button><button type="button" class="g" id="oeCancel">Cancel</button></div></form>`;
+ document.body.appendChild(modal);const close=()=>modal.remove();$('oeCancel').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ $('kpmOrderEditForm').onsubmit=async e=>{e.preventDefault();const b=$('oeSave'),msg=$('oeMsg');b.disabled=true;b.textContent='Saving…';msg.textContent='';
+  try{const j=await post({action:'order_edit_customer',token:tok,id:o.id,name:$('oeName').value.trim(),phone:$('oePhone').value.trim(),email:$('oeEmail').value.trim(),address:$('oeAddress').value.trim()});
+   if(j.auth){close();setTok('');clearInterval(otm);login('Session expired. Please log in again.');return}if(!j.ok)throw new Error(j.error||'Could not save changes');OR=j.orders||OR;close();ordView('Customer details for '+o.id+' updated ✓');
+  }catch(err){msg.textContent=err.message||'Could not save changes';b.disabled=false;b.textContent='Save changes'}
+ };
+}
+
 function form(p){const n=!p;p=p||{id:'p'+Date.now(),name:'',cat:'',unit:'',price:'',stock:100,desc:'',img:'',visible:true};let img=p.img||'';const cats=[...new Set(AP.map(x=>x.cat))];
  $('cb').innerHTML=`<h2 style="margin-top:0">${n?'Add product':'Edit product'}</h2>
  <label for="fn">Name</label><input id="fn" value="${esc(p.name)}" maxlength="80">
