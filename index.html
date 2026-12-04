@@ -242,10 +242,25 @@ function ordView(note){
  <p class="mu" style="text-align:center;min-height:22px">${esc(note||'')}</p>
  <div id="ol">${list.map(o=>{const d=o.phone.replace(/[^\d]/g,''),wa=d.length===10?'91'+d:d;return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span class="mu">${esc(fmt(o.date))}</span></div>
  <div style="margin-top:4px"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${esc(o.phone)}</a>${wa?` · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
- <div class="mu">${esc(o.email)}</div><div class="mu">${esc(o.address)}</div>${/^Failed/.test(o.mail)?`<div class="out">✉ Email not sent: ${esc(o.mail)}</div>`:''}
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${thumbs(o)}</div><div style="white-space:pre-line;margin:8px 0;font-size:14px">${esc(o.items)}</div><div class="acts" style="margin:0 0 8px"><button class="g" data-inv="${esc(o.id)}">⬇ Invoice (PDF)</button></div>
- <div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">₹${esc(o.total)}</b><span>${esc(PN[o.pay]||o.pay||'Not recorded')}</span></div>
- <div class="row"><div><label>Order status</label><select data-os="${esc(o.id)}">${opt(OST,o.status)}</select></div><div><label>Payment</label><select data-ps="${esc(o.id)}">${opt(PST,o.payStatus)}</select></div></div></div>`}).join('')||'<p class="mu" style="text-align:center">No orders here yet.</p>'}</div>`;
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin-top:8px">
+  <div><span class="mu">Phone</span><br><b>${esc(o.phone)}</b></div>
+  <div><span class="mu">Email</span><br><b>${esc(o.email)}</b></div>
+  <div style="grid-column:1/-1"><span class="mu">Delivery address</span><br><b>${esc(o.address)}</b></div>
+ </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${thumbs(o)}</div>
+ <div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:10px">
+  <b>Items ordered</b><div style="white-space:pre-line;margin-top:6px;font-size:14px">${esc(o.items)}</div>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0">
+  <div><span class="mu">Total amount</span><br><b style="font-size:19px">₹${esc(o.total)}</b></div>
+  <div><span class="mu">Payment method</span><br><b>${esc(PN[o.pay]||o.pay||'Not recorded')}</b></div>
+  <div><span class="mu">Payment status</span><br><b>${esc(o.payStatus||'Not recorded')}</b></div>
+  <div><span class="mu">Email status</span><br><b>${esc(o.mail||'Not recorded')}</b></div>
+ </div>
+ ${/^Failed/.test(o.mail)?`<div class="out">✉ Email not sent: ${esc(o.mail)}</div>`:''}
+ <details style="margin:8px 0"><summary>View complete order data</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0">${esc(o.data?JSON.stringify(o.data,null,2):'No structured order data was saved for this order.')}</pre></details>
+ <div class="acts" style="margin:0 0 8px"><button class="g" data-inv="${esc(o.id)}">⬇ Invoice (PDF)</button></div>
+ <div class="row"><div><label>Order status</label><select data-os="${esc(o.id)}">${opt(OST,o.status)}</select></div><div><label>Update payment status</label><select data-ps="${esc(o.id)}">${opt(PST,o.payStatus)}</select></div></div></div>`}).join('')||'<p class="mu" style="text-align:center">No orders here yet.</p>'}</div>`;
  bindTabs();$('rf').onclick=()=>orders('Refreshed ✓');
  app.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>dlInv(b,{action:'invoice',token:tok,id:b.dataset.inv}));
  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ofl=b.dataset.f;ordView()});
